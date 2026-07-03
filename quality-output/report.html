@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
+<title>Reporte de calidad · electronicinvoice-service</title>
+<style>
+ body{margin:0;background:#F3F4F1;color:#0E1A26;font:16px/1.55 -apple-system,Segoe UI,Roboto,sans-serif;padding:40px}
+ .wrap{max-width:880px;margin:0 auto}
+ h1{font-size:30px;margin:0 0 4px;letter-spacing:-.02em}
+ .eyebrow{font:700 12px/1 IBM Plex Mono,monospace;color:#9E1B2E;letter-spacing:.12em;text-transform:uppercase}
+ .verdict{display:inline-block;background:#2E7D52;color:#fff;font:800 20px/1 IBM Plex Mono,monospace;padding:12px 22px;border-radius:10px;margin:14px 0 28px}
+ .pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:28px}
+ .card{border:1px solid #d7dad5;border-radius:12px;padding:16px;background:#fbfcfa}
+ .card h3{margin:0 0 8px;font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:#46535f}
+ .big{font-size:22px;font-weight:800;margin-top:6px}
+ table{width:100%;border-collapse:collapse;margin:10px 0 26px;font-size:14px}
+ th{text-align:left;font:700 11px/1 IBM Plex Mono,monospace;letter-spacing:.08em;text-transform:uppercase;color:#46535f;border-bottom:2px solid #9E1B2E;padding:8px 10px}
+ td{padding:9px 10px;border-bottom:1px solid #e6e8e4;vertical-align:top}
+ h2{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#8F6A1C;margin:24px 0 6px}
+ .meta{color:#5a6b78;font:13px/1.5 IBM Plex Mono,monospace}
+</style></head><body><div class="wrap">
+ <div class="eyebrow">Quality &amp; Governance Agent · Unidad 3</div>
+ <h1>Reporte de calidad — electronicinvoice-service <span class="meta">v1.0.0</span></h1>
+ <div class="meta">commit N/A (no es un repositorio git) · 2026-07-02 · umbral cobertura 80%</div>
+ <div class="verdict">APROBADO</div>
+ <div class="pillars">
+   <div class="card"><h3>Pruebas <span style="background:#2E7D52;color:#fff;padding:3px 12px;border-radius:999px;font:700 13px/1 IBM Plex Mono,monospace">PASA</span></h3>
+     <div class="big">33/33</div>
+     <div class="meta">cobertura 98.7%</div></div>
+   <div class="card"><h3>Seguridad <span style="background:#2E7D52;color:#fff;padding:3px 12px;border-radius:999px;font:700 13px/1 IBM Plex Mono,monospace">PASA</span></h3>
+     <div class="big">0 críticas</div>
+     <div class="meta">2 high · 0 secretos</div></div>
+   <div class="card"><h3>Criterios <span style="background:#2E7D52;color:#fff;padding:3px 12px;border-radius:999px;font:700 13px/1 IBM Plex Mono,monospace">PASA</span></h3>
+     <div class="big">10/10</div>
+     <div class="meta">criterios que cumplen</div></div>
+ </div>
+ <h2>Criterios de aceptación</h2>
+ <table><thead><tr><th>Criterio</th><th>Estado</th><th>Evidencia</th></tr></thead><tbody><tr><td style="font-family:IBM Plex Mono,monospace">FR-001</td><td><span style="background:#2E7D52;color:#fff;padding:3px 12px;border-radius:999px;font:700 13px/1 IBM Plex Mono,monospace">PASA</span></td><td>EmitirFacturaServiceTest.emiteFacturaConDatosValidos (busca cliente por id y lo asocia) PASA; EmitirFacturaFT.emiteFacturaCompletaConDescuentoAutomatico verifica cliente.nombre/identificacionFiscal en la respuesta PASA</td></tr><tr><td style="font-family:IBM Plex Mono,monospace">FR-002</td><td><span style="background:#2E7D52;color:#fff;padding:3px 12px;border-radius:999px;font:700 13px/1 IBM Plex Mono,monospace">PASA</span></td><td>EmitirFacturaFT.emiteFacturaCompletaConDescuentoAutomatico envia lineas con productoId+cantidad y verifica $.lineas[0..1] PASA</td></tr><tr><td style="font-family:IBM Plex Mono,monospace">FR-003</td><td><span style="background:#2E7D52;color:#fff;padding:3px 12px;border-radius:999px;font:700 13px/1 IBM Plex Mono,monospace">PASA</span></td><td>FacturaTest.CalcularDescuentoAplicado.calculaDescuentoPorcentaje/calculaDescuentoMontoFijo PASA; EmitirFacturaFT.aplicaDescuentoAutomaticamenteSinEntradaManual verifica descuentoAplicado>0 sin campo extra en el request PASA</td></tr><tr><td style="font-family:IBM Plex Mono,monospace">FR-004</td><td><span style="background:#2E7D52;color:#fff;padding:3px 12px;border-radius:999px;font:700 13px/1 IBM Plex Mono,monospace">PASA</span></td><td>FacturaTest.Emitir.calculaTotalesCorrectos verifica subtotales 84.00 y 30.00 PASA; FacturaTest.CrearDesde.productoSinDescuentoActivo verifica subtotal=precio cuando descuento=0 PASA</td></tr><tr><td style="font-family:IBM Plex Mono,monospace">FR-005</td><td><span style="background:#2E7D52;color:#fff;padding:3px 12px;border-radius:999px;font:700 13px/1 IBM Plex Mono,monospace">PASA</span></td><td>FacturaTest.Emitir.calculaTotalesCorrectos verifica iva=17.10 sobre baseImponible=114.00 PASA</td></tr><tr><td style="font-family:IBM Plex Mono,monospace">FR-006</td><td><span style="background:#2E7D52;color:#fff;padding:3px 12px;border-radius:999px;font:700 13px/1 IBM Plex Mono,monospace">PASA</span></td><td>FacturaTest.Emitir.calculaTotalesCorrectos verifica total=131.10 (114.00+17.10) PASA; EmitirFacturaFT.emiteFacturaCompletaConDescuentoAutomatico verifica $.total=131.10 PASA</td></tr><tr><td style="font-family:IBM Plex Mono,monospace">FR-007</td><td><span style="background:#2E7D52;color:#fff;padding:3px 12px;border-radius:999px;font:700 13px/1 IBM Plex Mono,monospace">PASA</span></td><td>EmitirFacturaFT.emiteFacturaCompletaConDescuentoAutomatico mide duracionMs y assertThat(duracionMs).isLessThan(2000L) PASA (umbral de prueba mas estricto que el FR)</td></tr><tr><td style="font-family:IBM Plex Mono,monospace">FR-008</td><td><span style="background:#2E7D52;color:#fff;padding:3px 12px;border-radius:999px;font:700 13px/1 IBM Plex Mono,monospace">PASA</span></td><td>EmitirFacturaFT.emiteFacturaCompletaConDescuentoAutomatico (src/test/.../infrastructure/EmitirFacturaFT.java:34-44) verifica $.numero (patron F-\d{4}-\d{6}), $.fechaEmision (notNullValue), $.cliente.nombre, $.cliente.identificacionFiscal, $.lineas[].descuentoAplicado/subtotal, $.baseImponible, $.iva, $.total. FacturaRestAdapterIT.emiteFacturaExitosamente (FacturaRestAdapterIT.java:55-60) refuerza las mismas aserciones a nivel de adaptador. Ambas PASAN. CORREGIDO respecto a la corrida anterior (antes no habia aserciones sobre fechaEmision/cliente).</td></tr><tr><td style="font-family:IBM Plex Mono,monospace">FR-009</td><td><span style="background:#2E7D52;color:#fff;padding:3px 12px;border-radius:999px;font:700 13px/1 IBM Plex Mono,monospace">PASA</span></td><td>Sin productos: EmitirFacturaFT.rechazaFacturaSinLineas y FacturaRestAdapterIT.rechazaRequestSinLineasPorValidacion (HTTP 400) PASAN. Sin cliente seleccionado (clienteId ausente): EmitirFacturaFT.rechazaFacturaSinClienteId y FacturaRestAdapterIT.rechazaRequestSinClienteIdPorValidacion (HTTP 400) PASAN. clienteId nulo: FacturaRestAdapterIT.rechazaClienteIdNuloPorValidacion (HTTP 400) PASA. CORREGIDO respecto a la corrida anterior (antes solo existia el caso clienteId inexistente -> 404, que es un escenario distinto de FR-009: cliente NO seleccionado).</td></tr><tr><td style="font-family:IBM Plex Mono,monospace">FR-010</td><td><span style="background:#2E7D52;color:#fff;padding:3px 12px;border-radius:999px;font:700 13px/1 IBM Plex Mono,monospace">PASA</span></td><td>FacturaJpaAdapterConcurrencyIT.generaNumerosUnicosBajoConcurrencia (20 hilos concurrentes, sin duplicados, SC-004) PASA; EmitirFacturaFT.emiteFacturaCompletaConDescuentoAutomatico verifica patron F-\d{4}-\d{6} PASA</td></tr></tbody></table>
+ <h2>Hallazgos de seguridad (Semgrep MCP)</h2>
+ <table><thead><tr><th>Severidad</th><th>Ubicación</th><th>Nota</th></tr></thead><tbody><tr><td>high</td><td style="font-family:IBM Plex Mono,monospace">:</td><td></td></tr><tr><td>high</td><td style="font-family:IBM Plex Mono,monospace">:</td><td></td></tr></tbody></table>
+ <div class="meta">Generado por build-report.py · misma regla del gate · "el gate manda, no el modelo".</div>
+</div></body></html>

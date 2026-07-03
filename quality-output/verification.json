@@ -1,0 +1,94 @@
+{
+  "proyecto": "electronicinvoice-service",
+  "version": "1.0.0",
+  "fecha": "2026-07-02",
+  "commit": "N/A (no es un repositorio git)",
+  "tests": {
+    "comando": "./gradlew test jacocoTestReport",
+    "passed": 33,
+    "total": 33,
+    "coverage": 98.68,
+    "coverage_fuente": "build/reports/jacoco/test/jacocoTestReport.xml (LINE missed=3 covered=224)"
+  },
+  "security": {
+    "fuente": "Semgrep CLI (semgrep scan --config auto) sobre src/main/java + grep de secretos + revision manual de build.gradle/application.properties",
+    "critical": 0,
+    "high": 2,
+    "secrets": 0,
+    "hallazgos": [
+      {
+        "severidad": "high",
+        "descripcion": "No hay dependencia spring-boot-starter-security; los endpoints REST (incluido POST /facturas) no exigen autenticacion/autorizacion.",
+        "ubicacion": "src/main/java/org/ups/electronicinvoice/infrastructure/adapter/in/rest/FacturaRestAdapter.java:21-40; build.gradle (sin spring-boot-starter-security)"
+      },
+      {
+        "severidad": "high",
+        "descripcion": "Consola H2 expuesta (spring.h2.console.enabled=true) sin restriccion de perfil, accesible en /api/v1/h2-console.",
+        "ubicacion": "src/main/resources/application.properties:16"
+      }
+    ]
+  },
+  "spec": "specs/001-emision-factura-completa/spec.md",
+  "criteria": [
+    {
+      "id": "FR-001",
+      "fuente": "spec.md · FR-001 (seleccionar cliente existente)",
+      "status": "cumple",
+      "evidencia": "EmitirFacturaServiceTest.emiteFacturaConDatosValidos (busca cliente por id y lo asocia) PASA; EmitirFacturaFT.emiteFacturaCompletaConDescuentoAutomatico verifica cliente.nombre/identificacionFiscal en la respuesta PASA"
+    },
+    {
+      "id": "FR-002",
+      "fuente": "spec.md · FR-002 (agregar productos con cantidad)",
+      "status": "cumple",
+      "evidencia": "EmitirFacturaFT.emiteFacturaCompletaConDescuentoAutomatico envia lineas con productoId+cantidad y verifica $.lineas[0..1] PASA"
+    },
+    {
+      "id": "FR-003",
+      "fuente": "spec.md · FR-003 (aplicar descuento activo automaticamente)",
+      "status": "cumple",
+      "evidencia": "FacturaTest.CalcularDescuentoAplicado.calculaDescuentoPorcentaje/calculaDescuentoMontoFijo PASA; EmitirFacturaFT.aplicaDescuentoAutomaticamenteSinEntradaManual verifica descuentoAplicado>0 sin campo extra en el request PASA"
+    },
+    {
+      "id": "FR-004",
+      "fuente": "spec.md · FR-004 (subtotal = (precio-descuento)*cantidad)",
+      "status": "cumple",
+      "evidencia": "FacturaTest.Emitir.calculaTotalesCorrectos verifica subtotales 84.00 y 30.00 PASA; FacturaTest.CrearDesde.productoSinDescuentoActivo verifica subtotal=precio cuando descuento=0 PASA"
+    },
+    {
+      "id": "FR-005",
+      "fuente": "spec.md · FR-005 (IVA sobre base imponible)",
+      "status": "cumple",
+      "evidencia": "FacturaTest.Emitir.calculaTotalesCorrectos verifica iva=17.10 sobre baseImponible=114.00 PASA"
+    },
+    {
+      "id": "FR-006",
+      "fuente": "spec.md · FR-006 (total = base_imponible + IVA)",
+      "status": "cumple",
+      "evidencia": "FacturaTest.Emitir.calculaTotalesCorrectos verifica total=131.10 (114.00+17.10) PASA; EmitirFacturaFT.emiteFacturaCompletaConDescuentoAutomatico verifica $.total=131.10 PASA"
+    },
+    {
+      "id": "FR-007",
+      "fuente": "spec.md · FR-007 (emision en <=60s)",
+      "status": "cumple",
+      "evidencia": "EmitirFacturaFT.emiteFacturaCompletaConDescuentoAutomatico mide duracionMs y assertThat(duracionMs).isLessThan(2000L) PASA (umbral de prueba mas estricto que el FR)"
+    },
+    {
+      "id": "FR-008",
+      "fuente": "spec.md · FR-008 (factura debe contener numero, fecha/hora, datos cliente, lineas, IVA, total)",
+      "status": "cumple",
+      "evidencia": "EmitirFacturaFT.emiteFacturaCompletaConDescuentoAutomatico (src/test/.../infrastructure/EmitirFacturaFT.java:34-44) verifica $.numero (patron F-\\d{4}-\\d{6}), $.fechaEmision (notNullValue), $.cliente.nombre, $.cliente.identificacionFiscal, $.lineas[].descuentoAplicado/subtotal, $.baseImponible, $.iva, $.total. FacturaRestAdapterIT.emiteFacturaExitosamente (FacturaRestAdapterIT.java:55-60) refuerza las mismas aserciones a nivel de adaptador. Ambas PASAN. CORREGIDO respecto a la corrida anterior (antes no habia aserciones sobre fechaEmision/cliente)."
+    },
+    {
+      "id": "FR-009",
+      "fuente": "spec.md · FR-009 (rechazar factura sin cliente seleccionado o sin productos)",
+      "status": "cumple",
+      "evidencia": "Sin productos: EmitirFacturaFT.rechazaFacturaSinLineas y FacturaRestAdapterIT.rechazaRequestSinLineasPorValidacion (HTTP 400) PASAN. Sin cliente seleccionado (clienteId ausente): EmitirFacturaFT.rechazaFacturaSinClienteId y FacturaRestAdapterIT.rechazaRequestSinClienteIdPorValidacion (HTTP 400) PASAN. clienteId nulo: FacturaRestAdapterIT.rechazaClienteIdNuloPorValidacion (HTTP 400) PASA. CORREGIDO respecto a la corrida anterior (antes solo existia el caso clienteId inexistente -> 404, que es un escenario distinto de FR-009: cliente NO seleccionado)."
+    },
+    {
+      "id": "FR-010",
+      "fuente": "spec.md · FR-010 (numero de factura unico y secuencial automatico)",
+      "status": "cumple",
+      "evidencia": "FacturaJpaAdapterConcurrencyIT.generaNumerosUnicosBajoConcurrencia (20 hilos concurrentes, sin duplicados, SC-004) PASA; EmitirFacturaFT.emiteFacturaCompletaConDescuentoAutomatico verifica patron F-\\d{4}-\\d{6} PASA"
+    }
+  ]
+}

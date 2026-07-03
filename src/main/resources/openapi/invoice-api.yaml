@@ -1,0 +1,246 @@
+openapi: "3.0.3"
+info:
+  title: Electronic Invoice Service API
+  description: API para emisión de facturas electrónicas (US-01 · E-01)
+  version: "1.0.0"
+  contact:
+    name: Equipo de Desarrollo
+servers:
+  - url: http://localhost:8080/api/v1
+    description: Servidor de desarrollo local
+
+tags:
+  - name: facturas
+    description: Operaciones de emisión y consulta de facturas
+
+paths:
+  /facturas:
+    post:
+      tags:
+        - facturas
+      operationId: emitirFactura
+      summary: Emitir una factura completa
+      description: >
+        Emite una factura completa para un cliente dado, con los productos indicados.
+        Los descuentos activos se aplican automáticamente. El IVA y total se calculan
+        de forma automática. El proceso completo ocurre en menos de 60 segundos.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmitirFacturaRequest'
+            example:
+              clienteId: 1
+              lineas:
+                - productoId: 10
+                  cantidad: 2
+                - productoId: 11
+                  cantidad: 1
+      responses:
+        '201':
+          description: Factura emitida exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FacturaResponse'
+        '400':
+          description: Solicitud inválida (sin cliente, sin líneas, cantidad inválida, etc.)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Cliente o producto no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /facturas/{id}:
+    get:
+      tags:
+        - facturas
+      operationId: obtenerFactura
+      summary: Obtener una factura por ID
+      description: Recupera los datos completos de una factura emitida.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Identificador único de la factura
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Factura encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FacturaResponse'
+        '404':
+          description: Factura no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+
+    EmitirFacturaRequest:
+      type: object
+      description: Datos necesarios para emitir una factura
+      required:
+        - clienteId
+        - lineas
+      properties:
+        clienteId:
+          type: integer
+          format: int64
+          description: Identificador del cliente existente en el catálogo
+          example: 1
+        lineas:
+          type: array
+          description: Lista de productos con sus cantidades (mínimo 1 elemento)
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/LineaRequest'
+
+    LineaRequest:
+      type: object
+      description: Línea de producto a incluir en la factura
+      required:
+        - productoId
+        - cantidad
+      properties:
+        productoId:
+          type: integer
+          format: int64
+          description: Identificador del producto existente en el catálogo
+          example: 10
+        cantidad:
+          type: integer
+          description: Cantidad de unidades del producto
+          minimum: 1
+          example: 2
+
+    FacturaResponse:
+      type: object
+      description: Factura emitida con todos sus datos
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Identificador interno de la factura
+          example: 1001
+        numero:
+          type: string
+          description: Número de factura único y secuencial
+          example: "F-2026-000001"
+        fechaEmision:
+          type: string
+          format: date-time
+          description: Fecha y hora de emisión en formato ISO 8601
+          example: "2026-07-02T14:30:00"
+        cliente:
+          $ref: '#/components/schemas/ClienteSnapshot'
+        lineas:
+          type: array
+          items:
+            $ref: '#/components/schemas/LineaResponse'
+        baseImponible:
+          type: string
+          format: number
+          description: Suma de subtotales de todas las líneas (con descuentos aplicados)
+          example: 84.00
+        tasaIva:
+          type: string
+          format: number
+          description: Tasa de IVA aplicada (e.g., 0.15 para 15%)
+          example: 0.15
+        iva:
+          type: string
+          format: number
+          description: Monto de IVA calculado sobre la base imponible
+          example: 12.60
+        total:
+          type: string
+          format: number
+          description: Total de la factura (baseImponible + iva)
+          example: 96.60
+
+    ClienteSnapshot:
+      type: object
+      description: Datos del cliente capturados al momento de la emisión
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        nombre:
+          type: string
+          example: "Empresa XYZ S.A."
+        identificacionFiscal:
+          type: string
+          description: RUC (13 dígitos) o cédula (10 dígitos)
+          example: "1790012345001"
+        direccion:
+          type: string
+          nullable: true
+          example: "Av. Principal 123, Quito"
+
+    LineaResponse:
+      type: object
+      description: Línea de producto en la factura emitida
+      properties:
+        productoId:
+          type: integer
+          format: int64
+          example: 10
+        descripcionProducto:
+          type: string
+          description: Nombre del producto al momento de emisión
+          example: "Laptop Dell XPS 15"
+        cantidad:
+          type: integer
+          example: 2
+        precioUnitario:
+          type: string
+          format: number
+          description: Precio unitario al momento de emisión
+          example: 50.00
+        descuentoAplicado:
+          type: string
+          format: number
+          description: Descuento por unidad aplicado automáticamente (0 si no tiene descuento)
+          example: 8.00
+        subtotal:
+          type: string
+          format: number
+          description: "(precioUnitario - descuentoAplicado) * cantidad"
+          example: 84.00
+
+    ErrorResponse:
+      type: object
+      description: Respuesta de error estándar
+      properties:
+        codigo:
+          type: string
+          description: Código de error interno
+          example: "FACTURA_INVALIDA"
+        mensaje:
+          type: string
+          description: Descripción legible del error
+          example: "La factura debe tener al menos un producto"
+        timestamp:
+          type: string
+          format: date-time
+          example: "2026-07-02T14:30:00"
